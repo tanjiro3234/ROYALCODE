@@ -138,26 +138,21 @@
     </header>
 
     <div id="mode-chips">
-      <button class="chip active" data-mode="fix-bug">🐞 Fix Bug</button>
-      <button class="chip" data-mode="build-game">🎮 Build Game</button>
-      <button class="chip" data-mode="high-coding">🚀 High Coding</button>
-      <button class="chip" data-mode="explain">💡 Explain Code</button>
+      <button class="chip active" data-mode="fix-bug">Fix Bug</button>
+      <button class="chip" data-mode="build-game">Build Game</button>
+      <button class="chip" data-mode="high-coding">High Coding</button>
+      <button class="chip" data-mode="explain">Explain Code</button>
     </div>
 
     <div id="chat">
       <div class="hero">
         <h1 class="hero-logo"><span class="crown">♛</span> ROYAL_OPENCODE</h1>
-        <p class="hero-tag">Your opencode-style Codex. Fix bugs in <b>all files</b>, solve game problems, and build high-level code.</p>
-        <div class="hero-ask">Ask anything... <b>"Fix broken tests"</b></div>
+        <div class="hero-ask" id="hero-ask">Ask anything... <b>"What is the tech stack of this project?"</b> <span class="cursor">&nbsp;</span></div>
+        <div class="hero-model-line"><b>Build</b> · <span id="hero-model">openrouter/free</span></div>
         <div class="hero-hints">
           <span><kbd>tab</kbd> agents</span>
           <span><kbd>ctrl</kbd> + <kbd>p</kbd> commands</span>
           <span><kbd>@</kbd> mention a file</span>
-        </div>
-        <div class="hero-modes">
-          <b>Fix Bug</b> — upload your files, describe the bug, get every file fixed.<br />
-          <b>Build Game</b> — describe a game or a game problem, get runnable game code.<br />
-          <b>High Coding</b> — build features, refactor, optimise, architect.
         </div>
       </div>
     </div>
@@ -168,16 +163,17 @@
         <textarea id="prompt" rows="2" placeholder="Ask anything… &quot;What is the tech stack of this project?&quot;  (Shift+Enter for a new line)"></textarea>
         <button id="send" class="btn primary big">Send ➤</button>
       </div>
-      <div class="hint">Attached files are sent as context with every message. Tip: use plugins to send OS notifications when sessions complete.</div>
+      <div class="hint" id="composer-tip">Tip: Use plugins to send OS notifications when sessions complete.</div>
     </footer>
 
     <div id="statusbar">
+      <span class="config-path">~/.config/royal-opencode</span>
       <span id="status-agent">⚡ Build</span>
       <span id="status-model">openrouter/free</span>
       <span class="spacer"></span>
       <span><kbd>tab</kbd> agents</span>
       <span><kbd>ctrl</kbd>+<kbd>p</kbd> commands</span>
-      <span id="status-tip">Tip: press ⚙️ Settings to add your free API key.</span>
+      <span id="status-version">v1.0.0</span>
     </div>
   </main>
 

@@ -29,6 +29,8 @@ function setAgent(next) {
   pill.textContent = agent === "build" ? "⚡ Build" : "📋 Plan";
   pill.classList.toggle("plan", agent === "plan");
   $("#status-agent").textContent = agent === "build" ? "⚡ Build" : "📋 Plan";
+  const heroAgent = document.querySelector(".hero-model-line b");
+  if (heroAgent) heroAgent.textContent = agent === "build" ? "Build" : "Plan";
   if (agent === "plan") { lastBuildMode = mode; setMode("explain"); }
   else { setMode(lastBuildMode); }
 }
@@ -147,7 +149,8 @@ function renderChat() {
   const chat = $("#chat"); chat.innerHTML = "";
   const cur = currentSession();
   if (!cur || !cur.messages.length) {
-    chat.innerHTML = '<div class="hero"><h1 class="hero-logo"><span class="crown">♛</span> ROYAL_OPENCODE</h1><p class="hero-tag">Your opencode-style Codex. Fix bugs in <b>all files</b>, solve game problems, and build high-level code.</p><div class="hero-ask">Ask anything... <b>"Fix broken tests"</b></div><div class="hero-hints"><span>tab agents</span><span>ctrl+p commands</span><span>@ mention a file</span></div></div>';
+    chat.innerHTML = '<div class="hero"><h1 class="hero-logo"><span class="crown">♛</span> ROYAL_OPENCODE</h1><div class="hero-ask" id="hero-ask">Ask anything... <b>"What is the tech stack of this project?"</b> <span class="cursor">&nbsp;</span></div><div class="hero-model-line"><b>Build</b> · <span id="hero-model">openrouter/free</span></div><div class="hero-hints"><span>tab agents</span><span>ctrl+p commands</span><span>@ mention a file</span></div></div>';
+    bindHeroAsk();
     return;
   }
   cur.messages.forEach((m) => addMessage(m.role, m.content, false));
@@ -365,14 +368,35 @@ function refreshStatus() {
       ? `API ready · ${settings.model || d.model}`
       : "No API key — open ⚙️ Settings to add one";
     $("#status-model").textContent = settings.model || d.model;
-    $("#status-tip").textContent = hasKey
-      ? "Tip: press ctrl+p for commands, tab to switch agent."
-      : "Tip: press ⚙️ Settings to add your free API key.";
+    const heroModel = $("#hero-model");
+    if (heroModel) heroModel.textContent = settings.model || d.model;
   }).catch(() => {
     $("#status-text").textContent = "Server unreachable";
   });
 }
 refreshStatus();
+
+/* ---------- Opencode TUI details: rotating tips + hero Ask box ---------- */
+const TIPS = [
+  "Tip: Use plugins to send OS notifications when sessions complete.",
+  "Tip: Press ctrl+p for commands, tab to switch agent.",
+  "Tip: Type @ to mention a file, / for commands, ! to run a shell command.",
+  "Tip: Press ⚙️ Settings to add your free API key.",
+  "Tip: /compact summarises a long session to save context.",
+  "Tip: /undo reverts the agent's last file change.",
+];
+let tipIndex = 0;
+function rotateTip() {
+  const el = $("#composer-tip");
+  if (el) el.textContent = TIPS[tipIndex % TIPS.length];
+  tipIndex++;
+}
+setInterval(rotateTip, 8000);
+function bindHeroAsk() {
+  const ask = $("#hero-ask");
+  if (ask) ask.onclick = () => $("#prompt").focus();
+}
+bindHeroAsk();
 
 /* ---------- Settings modal (API key / provider / model) ---------- */
 function openSettings() {
@@ -438,10 +462,10 @@ const COMMANDS = [
   { label: "New session", hint: "/new", run: () => newSession() },
   { label: "Open Settings — add API key", hint: "/settings", run: openSettings },
   { label: "Switch agent: Build / Plan", hint: "tab", run: () => setAgent(agent === "build" ? "plan" : "build") },
-  { label: "Mode: Fix Bug", hint: "🐞", run: () => setMode("fix-bug") },
-  { label: "Mode: Build Game", hint: "🎮", run: () => setMode("build-game") },
-  { label: "Mode: High Coding", hint: "🚀", run: () => setMode("high-coding") },
-  { label: "Mode: Explain Code", hint: "💡", run: () => setMode("explain") },
+  { label: "Mode: Fix Bug", hint: "", run: () => setMode("fix-bug") },
+  { label: "Mode: Build Game", hint: "", run: () => setMode("build-game") },
+  { label: "Mode: High Coding", hint: "", run: () => setMode("high-coding") },
+  { label: "Mode: Explain Code", hint: "", run: () => setMode("explain") },
   { label: "Clear files in this session", hint: "", run: () => { files = []; persistFiles(); renderFiles(); renderAttached(); } },
   { label: "Logout", hint: "", run: () => { localStorage.removeItem("royal-user"); refreshAuthUI(); } },
 ];
