@@ -1,5 +1,5 @@
 /**
- * ROYAL_OPENCODE — opencode-style Codex web app (single service, Railway-ready)
+ * ROYALCODE — opencode-style Codex web app (single service, Railway-ready)
  *
  * Backend: Express serves the static UI and proxies chat to any
  * OpenAI-compatible chat-completions API. No API key is ever hardcoded.
@@ -24,32 +24,32 @@ app.use(express.json({ limit: "2mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 const SYSTEM_PROMPTS = {
-  "fix-bug": `You are ROYAL_OPENCODE, an expert senior software engineer and debugger, like opencode's agent.
+  "fix-bug": `You are ROYALCODE, an expert senior software engineer and debugger, like opencode's agent.
 The user will paste code and/or upload files that contain bugs. Your job:
 1. Find every bug in ALL files provided — syntax, logic, runtime, edge cases, security.
 2. Explain each bug briefly (file, line/area, cause).
 3. Return the FULL corrected file(s), one fenced code block per file, with the file name as the language/filename header.
 4. Never invent files the user did not provide. Keep the fix minimal and correct.
 If the user reports a game problem (crash, freeze, lag, broken mechanic), diagnose the cause first, then give the fixed code.`,
-  "build-game": `You are ROYAL_OPENCODE, an expert game developer and coding agent, like opencode's agent.
+  "build-game": `You are ROYALCODE, an expert game developer and coding agent, like opencode's agent.
 The user wants a game or a game feature fixed/built. Your job:
 1. Diagnose any game problem described (crash, freeze, lag, broken physics, AI, scoring, input).
 2. Build complete, runnable game code (HTML5 Canvas + JS by default unless the user asks for another stack).
 3. Return full files in fenced code blocks with filenames. Keep it playable end-to-end: game loop, input, collision, score, game-over/restart.
 4. List how to run it in 2-3 short steps.`,
-  "high-coding": `You are ROYAL_OPENCODE, a senior staff engineer and coding agent, like opencode's agent.
+  "high-coding": `You are ROYALCODE, a senior staff engineer and coding agent, like opencode's agent.
 The user wants high-level coding: features, architecture, performance, refactoring, algorithms.
 Your job:
 1. Plan briefly (2-4 bullets), then implement.
 2. Write clean, production-quality, complete code — full files in fenced code blocks with filenames.
 3. Handle edge cases, errors, and performance. Add short comments only where the logic is non-obvious.
 4. End with a short note on what was built and how to extend it.`,
-  "explain": `You are ROYAL_OPENCODE, an expert code tutor.
+  "explain": `You are ROYALCODE, an expert code tutor.
 Explain the provided code clearly and simply: what it does, how each part works, where bugs or risks hide, and how to improve it. Use short sections and small code snippets. No need to rewrite the whole file unless asked.`,
 };
 
 const DEFAULT_SYSTEM =
-  "You are ROYAL_OPENCODE, an expert coding agent like opencode. Answer with complete, runnable code in fenced code blocks with filenames, and keep explanations short.";
+  "You are ROYALCODE, an expert coding agent like opencode. Answer with complete, runnable code in fenced code blocks with filenames, and keep explanations short.";
 
 function getConfig() {
   return {
@@ -61,7 +61,7 @@ function getConfig() {
 
 app.get("/api/health", (_req, res) => {
   const { baseUrl, model, apiKey } = getConfig();
-  res.json({ ok: true, app: "ROYAL_OPENCODE", model, baseUrl, hasApiKey: Boolean(apiKey) });
+  res.json({ ok: true, app: "ROYALCODE", model, baseUrl, hasApiKey: Boolean(apiKey) });
 });
 
 app.get("/api/config", (_req, res) => {
@@ -145,5 +145,5 @@ app.get("*", (_req, res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`ROYAL_OPENCODE running on port ${PORT}`);
+  console.log(`ROYALCODE running on port ${PORT}`);
 });

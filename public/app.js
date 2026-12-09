@@ -1,4 +1,4 @@
-/* ROYAL_OPENCODE frontend — sessions in localStorage, multi-file context, code + diff panel */
+/* ROYALCODE frontend — sessions in localStorage, multi-file context, code + diff panel */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 
@@ -149,7 +149,7 @@ function renderChat() {
   const chat = $("#chat"); chat.innerHTML = "";
   const cur = currentSession();
   if (!cur || !cur.messages.length) {
-    chat.innerHTML = '<div class="hero"><h1 class="hero-logo"><span class="crown">♛</span> ROYAL_OPENCODE</h1><div class="hero-ask" id="hero-ask">Ask anything... <b>"What is the tech stack of this project?"</b> <span class="cursor">&nbsp;</span></div><div class="hero-model-line"><b>Build</b> · <span id="hero-model">openrouter/free</span></div><div class="hero-hints"><span>tab agents</span><span>ctrl+p commands</span><span>@ mention a file</span></div></div>';
+    chat.innerHTML = '<div class="hero"><h1 class="hero-logo"><span class="crown">♛</span> ROYALCODE</h1><div class="hero-ask" id="hero-ask">Ask anything... <b>"What is the tech stack of this project?"</b> <span class="cursor">&nbsp;</span></div><div class="hero-model-line"><b>Build</b> · <span id="hero-model">openrouter/free</span></div><div class="hero-hints"><span>tab agents</span><span>ctrl+p commands</span><span>@ mention a file</span></div></div>';
     bindHeroAsk();
     return;
   }
@@ -169,7 +169,7 @@ function addMessage(role, content, scroll = true) {
   const div = document.createElement("div");
   div.className = "msg " + (role === "user" ? "user" : role === "error" ? "error" : "ai");
   const roleEl = document.createElement("div"); roleEl.className = "role";
-  roleEl.textContent = role === "user" ? "You" : role === "error" ? "Error" : "ROYAL_OPENCODE";
+  roleEl.textContent = role === "user" ? "You" : role === "error" ? "Error" : "ROYALCODE";
   div.appendChild(roleEl);
   div.appendChild(renderRich(content));
   chat.appendChild(div);
@@ -322,7 +322,7 @@ async function send() {
   addMessage("user", text);
   promptEl.value = "";
   const typing = document.createElement("div");
-  typing.className = "msg ai typing"; typing.textContent = "ROYAL_OPENCODE is thinking…";
+  typing.className = "msg ai typing"; typing.textContent = "ROYALCODE is thinking…";
   $("#chat").appendChild(typing);
 
   try {

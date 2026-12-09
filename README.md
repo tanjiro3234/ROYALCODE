@@ -1,4 +1,4 @@
-# ♛ ROYAL_OPENCODE
+# ♛ ROYALCODE
 
 An opencode-style **Codex** web app: fix bugs in **all** your files, solve game problems, and do high-level coding — with the same dark, session-based UI style as opencode.
 
@@ -41,7 +41,7 @@ you don't need Settings at all; locally, Settings is the easiest way.
 ## Opencode-style UI
 
 The UI copies opencode's look: near-black Terminal TUI colours, centred
-`♛ ROYAL_OPENCODE` logo with an “Ask anything...” home screen, a white
+`♛ ROYALCODE` logo with an “Ask anything...” home screen, a white
 **Build / Plan** agent pill (click it, or press `Tab` in an empty prompt),
 a model picker, `Ctrl+P` command palette (`/new`, `/settings`, `/model`…),
 a sessions sidebar with search, and a right-hand Code / Diff panel. The
