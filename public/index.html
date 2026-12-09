@@ -27,6 +27,59 @@
   </div>
 </div>
 
+<!-- ============ SETTINGS — API key / provider / model ============ -->
+<div id="settings-modal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <h2>⚙️ Settings</h2>
+    <p class="muted small">API key ekhane add koro — key sudhu ei browser e save hobe, GitHub e jabe na.</p>
+    <form id="settings-form">
+      <label for="settings-provider">Provider</label>
+      <select id="settings-provider">
+        <option value="openrouter">OpenRouter (free models — recommended)</option>
+        <option value="groq">Groq (free plan)</option>
+        <option value="gemini">Gemini / Google AI Studio (free tier)</option>
+        <option value="custom">Custom (OpenAI-compatible)</option>
+      </select>
+
+      <label for="settings-key">API Key</label>
+      <div class="key-row">
+        <input id="settings-key" type="password" placeholder="sk-or-v1-…  /  gsk_…  /  AIza…" autocomplete="off" />
+        <button type="button" id="settings-toggle-key" class="btn small">Show</button>
+      </div>
+
+      <label for="settings-base-url">Base URL</label>
+      <input id="settings-base-url" type="text" value="https://openrouter.ai/api/v1" />
+
+      <label for="settings-model">Model</label>
+      <input id="settings-model" type="text" value="openrouter/free" list="model-list" />
+      <datalist id="model-list">
+        <option value="openrouter/free"></option>
+        <option value="openai/gpt-oss-20b:free"></option>
+        <option value="google/gemma-3-27b-it:free"></option>
+        <option value="meta-llama/llama-3.3-70b-instruct:free"></option>
+        <option value="openai/gpt-oss-120b"></option>
+        <option value="gemini-2.5-flash"></option>
+      </datalist>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn primary">Save</button>
+        <button type="button" id="settings-clear" class="btn ghost small">Clear key</button>
+        <button type="button" id="settings-close" class="btn ghost small">Close</button>
+      </div>
+      <p id="settings-status" class="settings-status"></p>
+      <p class="muted small">Free key pawar jayga: OpenRouter — openrouter.ai/keys · Groq — console.groq.com/keys · Gemini — Google AI Studio → Get API key. Railway te deploy korle Variables e <code>LLM_API_KEY</code> set koro — server er key thakle oita use hobe.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ============ COMMAND PALETTE (ctrl+p — like opencode) ============ -->
+<div id="cmd-palette" class="modal-overlay hidden">
+  <div class="cmd-card">
+    <input id="cmd-input" type="text" placeholder="Type a command…  ( /new, /settings, /model )" autocomplete="off" />
+    <div id="cmd-list"></div>
+  </div>
+</div>
+
 <div id="app">
   <!-- ============ LEFT SIDEBAR ============ -->
   <aside id="sidebar">
@@ -38,6 +91,7 @@
       </div>
     </div>
     <button id="new-session" class="btn primary">+ New Session</button>
+    <input id="session-search" type="text" placeholder="Search sessions…" />
 
     <div class="side-label">Sessions</div>
     <div id="session-list"></div>
@@ -62,7 +116,8 @@
   <!-- ============ CENTRE: CHAT ============ -->
   <main id="main">
     <header id="topbar">
-      <select id="model-picker" title="Model (set LLM_MODEL in Railway Variables)">
+      <button id="agent-pill" class="agent-pill" title="Tab — switch agent (Build / Plan)">⚡ Build</button>
+      <select id="model-picker" title="Model (change in Settings too)">
         <option value="">openrouter/free (default)</option>
         <option value="openai/gpt-oss-20b:free">openai/gpt-oss-20b:free</option>
         <option value="google/gemma-3-27b-it:free">google/gemma-3-27b-it:free</option>
@@ -73,6 +128,7 @@
       <span id="session-title" class="session-title">New session</span>
       <div class="top-actions">
         <span id="auth-user" class="auth-user hidden"></span>
+        <button id="settings-btn" class="icon-btn" title="Settings — API key, provider, model">⚙️</button>
         <button id="login-btn" class="btn small">Login</button>
         <button id="signup-btn" class="btn primary small">Sign Up</button>
         <button id="logout-btn" class="btn ghost small hidden">Logout</button>
@@ -89,29 +145,43 @@
     </div>
 
     <div id="chat">
-      <div class="welcome">
-        <h1>♛ ROYAL_OPENCODE</h1>
-        <p>Your opencode-style Codex. Fix bugs in <b>all files</b>, solve game problems, and build high-level code.</p>
-        <ul>
-          <li><b>Fix Bug</b> — upload your files, describe the bug, get every file fixed.</li>
-          <li><b>Build Game</b> — describe a game or a game problem, get runnable game code.</li>
-          <li><b>High Coding</b> — build features, refactor, optimise, architect.</li>
-        </ul>
-        <p class="muted">Set <code>LLM_API_KEY</code> in Railway Variables to enable the AI. Free keys: OpenRouter, Groq, Google AI Studio — see README.md.</p>
+      <div class="hero">
+        <h1 class="hero-logo"><span class="crown">♛</span> ROYAL_OPENCODE</h1>
+        <p class="hero-tag">Your opencode-style Codex. Fix bugs in <b>all files</b>, solve game problems, and build high-level code.</p>
+        <div class="hero-ask">Ask anything... <b>"Fix broken tests"</b></div>
+        <div class="hero-hints">
+          <span><kbd>tab</kbd> agents</span>
+          <span><kbd>ctrl</kbd> + <kbd>p</kbd> commands</span>
+          <span><kbd>@</kbd> mention a file</span>
+        </div>
+        <div class="hero-modes">
+          <b>Fix Bug</b> — upload your files, describe the bug, get every file fixed.<br />
+          <b>Build Game</b> — describe a game or a game problem, get runnable game code.<br />
+          <b>High Coding</b> — build features, refactor, optimise, architect.
+        </div>
       </div>
     </div>
 
     <footer id="composer">
       <div id="attached" class="attached"></div>
       <div class="prompt-row">
-        <textarea id="prompt" rows="2" placeholder="Describe the bug, the game, or what to build… (Shift+Enter for a new line)"></textarea>
+        <textarea id="prompt" rows="2" placeholder="Ask anything… &quot;What is the tech stack of this project?&quot;  (Shift+Enter for a new line)"></textarea>
         <button id="send" class="btn primary big">Send ➤</button>
       </div>
-      <div class="hint">Attached files are sent as context with every message. Keys are never stored in the browser.</div>
+      <div class="hint">Attached files are sent as context with every message. Tip: use plugins to send OS notifications when sessions complete.</div>
     </footer>
+
+    <div id="statusbar">
+      <span id="status-agent">⚡ Build</span>
+      <span id="status-model">openrouter/free</span>
+      <span class="spacer"></span>
+      <span><kbd>tab</kbd> agents</span>
+      <span><kbd>ctrl</kbd>+<kbd>p</kbd> commands</span>
+      <span id="status-tip">Tip: press ⚙️ Settings to add your free API key.</span>
+    </div>
   </main>
 
-  <!-- ============ RIGHT: CODE PANEL ============ -->
+  <!-- ============ RIGHT: CODE / DIFF PANEL ============ -->
   <aside id="code-panel">
     <div class="panel-head">
       <span>Code</span>

@@ -22,6 +22,31 @@ password, and Login / Sign Up / Logout buttons in the top bar.
 This is demo auth for now — no password is sent to the server or stored in
 GitHub. For real multi-user auth, add a backend user table + sessions later.
 
+## Settings — how to add your API key
+
+Click the **⚙️ Settings** button in the top bar (or press `Ctrl+P` → “Open
+Settings”). There you can:
+
+1. Pick a **Provider** — OpenRouter, Groq, Gemini, or Custom. Picking one
+   fills in the right Base URL and Model for you.
+2. Paste your **API Key** (Show/Hide button beside it).
+3. Check / change the **Base URL** and **Model**.
+4. Press **Save**. The key is stored only in your browser (`localStorage`) —
+   it is never written to GitHub or to any file.
+
+The server uses the key in this order: `LLM_API_KEY` from Railway Variables
+first, otherwise the key from Settings. So on Railway, set the Variables and
+you don't need Settings at all; locally, Settings is the easiest way.
+
+## Opencode-style UI
+
+The UI copies opencode's look: near-black Terminal TUI colours, centred
+`♛ ROYAL_OPENCODE` logo with an “Ask anything...” home screen, a white
+**Build / Plan** agent pill (click it, or press `Tab` in an empty prompt),
+a model picker, `Ctrl+P` command palette (`/new`, `/settings`, `/model`…),
+a sessions sidebar with search, and a right-hand Code / Diff panel. The
+bottom status bar shows the agent, model, and shortcuts — like opencode's TUI.
+
 ## Run locally
 
 ```bash

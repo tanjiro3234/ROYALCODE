@@ -8,6 +8,41 @@ let currentId = localStorage.getItem("royal-current") || null;
 let files = []; // {name, content} — multi-file context for this session
 let lastCode = { filename: "output.txt", content: "" };
 
+/* ---------- Settings: API key / provider / model (localStorage) ---------- */
+const PROVIDER_PRESETS = {
+  openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "openrouter/free" },
+  groq: { baseUrl: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-120b" },
+  gemini: { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
+  custom: { baseUrl: "", model: "" },
+};
+function getSettings() {
+  try { return JSON.parse(localStorage.getItem("royal-settings") || "{}"); } catch { return {}; }
+}
+function saveSettings(s) { localStorage.setItem("royal-settings", JSON.stringify(s)); }
+
+/* ---------- Agent: Build / Plan (opencode: Tab to switch) ---------- */
+let agent = "build"; // build = write code, plan = read-only (explain mode)
+let lastBuildMode = "fix-bug";
+function setAgent(next) {
+  agent = next;
+  const pill = $("#agent-pill");
+  pill.textContent = agent === "build" ? "⚡ Build" : "📋 Plan";
+  pill.classList.toggle("plan", agent === "plan");
+  $("#status-agent").textContent = agent === "build" ? "⚡ Build" : "📋 Plan";
+  if (agent === "plan") { lastBuildMode = mode; setMode("explain"); }
+  else { setMode(lastBuildMode); }
+}
+function setMode(next) {
+  mode = next;
+  $$("#mode-chips .chip").forEach((c) => c.classList.toggle("active", c.dataset.mode === mode));
+  $("#prompt").placeholder = {
+    "fix-bug": "Describe the bug… (your uploaded files are included automatically)",
+    "build-game": "Describe the game or the game problem…",
+    "high-coding": "Describe what to build, refactor, or optimise…",
+    explain: "Ask what the code does, or what to improve… (Plan — read-only)",
+  }[mode];
+}
+
 function saveSessions() {
   localStorage.setItem("royal-sessions", JSON.stringify(sessions));
   localStorage.setItem("royal-current", currentId || "");
@@ -112,12 +147,7 @@ function renderChat() {
   const chat = $("#chat"); chat.innerHTML = "";
   const cur = currentSession();
   if (!cur || !cur.messages.length) {
-    chat.innerHTML = document.querySelector(".welcome")?.outerHTML ||
-      '<div class="welcome"><h1>♛ ROYAL_OPENCODE</h1><p>Ask something to start.</p></div>';
-    // keep the welcome block (it was wiped on first render)
-    if (!chat.querySelector(".welcome")) {
-      chat.innerHTML = '<div class="welcome"><h1>♛ ROYAL_OPENCODE</h1><p>Your opencode-style Codex. Fix bugs in <b>all files</b>, solve game problems, and build high-level code.</p><p class="muted">Set <code>LLM_API_KEY</code> in Railway Variables to enable the AI.</p></div>';
-    }
+    chat.innerHTML = '<div class="hero"><h1 class="hero-logo"><span class="crown">♛</span> ROYAL_OPENCODE</h1><p class="hero-tag">Your opencode-style Codex. Fix bugs in <b>all files</b>, solve game problems, and build high-level code.</p><div class="hero-ask">Ask anything... <b>"Fix broken tests"</b></div><div class="hero-hints"><span>tab agents</span><span>ctrl+p commands</span><span>@ mention a file</span></div></div>';
     return;
   }
   cur.messages.forEach((m) => addMessage(m.role, m.content, false));
@@ -231,14 +261,19 @@ $("#download-code").onclick = () => {
 /* ---------- modes ---------- */
 $$("#mode-chips .chip").forEach((chip) => {
   chip.onclick = () => {
-    mode = chip.dataset.mode;
-    $$("#mode-chips .chip").forEach((c) => c.classList.toggle("active", c === chip));
-    $("#prompt").placeholder = {
-      "fix-bug": "Describe the bug… (your uploaded files are included automatically)",
-      "build-game": "Describe the game or the game problem…",
-      "high-coding": "Describe what to build, refactor, or optimise…",
-      explain: "Ask what the code does, or what to improve…",
-    }[mode];
+    setMode(chip.dataset.mode);
+    // Keep the agent pill in sync: Explain = Plan (read-only), others = Build.
+    if (mode === "explain" && agent !== "plan") {
+      agent = "plan";
+      $("#agent-pill").textContent = "📋 Plan";
+      $("#agent-pill").classList.add("plan");
+      $("#status-agent").textContent = "📋 Plan";
+    } else if (mode !== "explain" && agent !== "build") {
+      agent = "build";
+      $("#agent-pill").textContent = "⚡ Build";
+      $("#agent-pill").classList.remove("plan");
+      $("#status-agent").textContent = "⚡ Build";
+    }
   };
 });
 
@@ -288,11 +323,16 @@ async function send() {
   $("#chat").appendChild(typing);
 
   try {
-    const model = $("#model-picker").value || undefined;
+    const settings = getSettings();
+    const model = settings.model || $("#model-picker").value || undefined;
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: cur.messages, mode, files, model }),
+      body: JSON.stringify({
+        messages: cur.messages, mode, files, model,
+        apiKey: settings.apiKey || undefined,
+        baseUrl: settings.baseUrl || undefined,
+      }),
     });
     const data = await res.json();
     typing.remove();
@@ -316,13 +356,149 @@ $("#prompt").addEventListener("keydown", (e) => {
 });
 
 /* ---------- status ---------- */
-fetch("/api/health").then((r) => r.json()).then((d) => {
-  $("#status-dot").className = "dot " + (d.hasApiKey ? "on" : "off");
-  $("#status-text").textContent = d.hasApiKey
-    ? `API ready · ${d.model}`
-    : "No API key — set LLM_API_KEY in Railway Variables";
-}).catch(() => {
-  $("#status-text").textContent = "Server unreachable";
+function refreshStatus() {
+  fetch("/api/health").then((r) => r.json()).then((d) => {
+    const settings = getSettings();
+    const hasKey = d.hasApiKey || Boolean(settings.apiKey);
+    $("#status-dot").className = "dot " + (hasKey ? "on" : "off");
+    $("#status-text").textContent = hasKey
+      ? `API ready · ${settings.model || d.model}`
+      : "No API key — open ⚙️ Settings to add one";
+    $("#status-model").textContent = settings.model || d.model;
+    $("#status-tip").textContent = hasKey
+      ? "Tip: press ctrl+p for commands, tab to switch agent."
+      : "Tip: press ⚙️ Settings to add your free API key.";
+  }).catch(() => {
+    $("#status-text").textContent = "Server unreachable";
+  });
+}
+refreshStatus();
+
+/* ---------- Settings modal (API key / provider / model) ---------- */
+function openSettings() {
+  const s = getSettings();
+  $("#settings-provider").value = s.provider || "openrouter";
+  $("#settings-key").value = s.apiKey || "";
+  $("#settings-base-url").value = s.baseUrl || (PROVIDER_PRESETS[s.provider || "openrouter"] || PROVIDER_PRESETS.openrouter).baseUrl;
+  $("#settings-model").value = s.model || (PROVIDER_PRESETS[s.provider || "openrouter"] || PROVIDER_PRESETS.openrouter).model;
+  $("#settings-status").textContent = "";
+  $("#settings-modal").classList.remove("hidden");
+}
+function closeSettings() { $("#settings-modal").classList.add("hidden"); }
+$("#settings-btn").onclick = openSettings;
+$("#settings-close").onclick = closeSettings;
+$("#settings-modal").addEventListener("click", (e) => { if (e.target.id === "settings-modal") closeSettings(); });
+$("#settings-provider").addEventListener("change", (e) => {
+  const p = PROVIDER_PRESETS[e.target.value];
+  if (p) {
+    if (p.baseUrl) $("#settings-base-url").value = p.baseUrl;
+    if (p.model) $("#settings-model").value = p.model;
+  }
 });
+$("#settings-toggle-key").onclick = () => {
+  const input = $("#settings-key");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  $("#settings-toggle-key").textContent = show ? "Hide" : "Show";
+};
+$("#settings-clear").onclick = () => {
+  const s = getSettings(); delete s.apiKey; saveSettings(s);
+  $("#settings-key").value = "";
+  const st = $("#settings-status");
+  st.textContent = "API key cleared from this browser.";
+  st.className = "settings-status warn";
+  refreshStatus();
+};
+$("#settings-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const provider = $("#settings-provider").value;
+  const apiKey = $("#settings-key").value.trim();
+  const baseUrl = $("#settings-base-url").value.trim();
+  const model = $("#settings-model").value.trim();
+  saveSettings({ provider, apiKey, baseUrl, model });
+  const picker = $("#model-picker");
+  if (model && [...picker.options].some((o) => o.value === model)) picker.value = model;
+  const st = $("#settings-status");
+  st.textContent = apiKey ? "✓ Saved! API key is stored only in this browser. Try sending a message." : "✓ Saved (no API key yet — add one to enable the AI).";
+  st.className = "settings-status ok";
+  refreshStatus();
+});
+
+/* ---------- Agent toggle (opencode: Tab switches Build / Plan) ---------- */
+$("#agent-pill").onclick = () => setAgent(agent === "build" ? "plan" : "build");
+$("#prompt").addEventListener("keydown", (e) => {
+  if (e.key === "Tab" && !e.shiftKey && e.target.selectionStart === 0 && e.target.value === "") {
+    e.preventDefault();
+    setAgent(agent === "build" ? "plan" : "build");
+  }
+});
+
+/* ---------- Command palette (ctrl+p — like opencode) ---------- */
+const COMMANDS = [
+  { label: "New session", hint: "/new", run: () => newSession() },
+  { label: "Open Settings — add API key", hint: "/settings", run: openSettings },
+  { label: "Switch agent: Build / Plan", hint: "tab", run: () => setAgent(agent === "build" ? "plan" : "build") },
+  { label: "Mode: Fix Bug", hint: "🐞", run: () => setMode("fix-bug") },
+  { label: "Mode: Build Game", hint: "🎮", run: () => setMode("build-game") },
+  { label: "Mode: High Coding", hint: "🚀", run: () => setMode("high-coding") },
+  { label: "Mode: Explain Code", hint: "💡", run: () => setMode("explain") },
+  { label: "Clear files in this session", hint: "", run: () => { files = []; persistFiles(); renderFiles(); renderAttached(); } },
+  { label: "Logout", hint: "", run: () => { localStorage.removeItem("royal-user"); refreshAuthUI(); } },
+];
+let cmdSelected = 0;
+function renderCmdList(filter) {
+  const list = $("#cmd-list"); list.innerHTML = "";
+  const items = COMMANDS.filter((c) => c.label.toLowerCase().includes(filter.toLowerCase()));
+  items.forEach((c, i) => {
+    const d = document.createElement("div");
+    d.className = "cmd-item" + (i === cmdSelected ? " selected" : "");
+    d.innerHTML = `<span>${esc(c.label)}</span><span class="cmd-key">${esc(c.hint)}</span>`;
+    d.onclick = () => { closeCmd(); c.run(); };
+    list.appendChild(d);
+  });
+  list._items = items;
+  if (!items.length) list.innerHTML = '<div class="cmd-item">No matching command</div>';
+}
+function openCmd() {
+  $("#cmd-palette").classList.remove("hidden");
+  $("#cmd-input").value = ""; cmdSelected = 0; renderCmdList("");
+  $("#cmd-input").focus();
+}
+function closeCmd() { $("#cmd-palette").classList.add("hidden"); $("#prompt").focus(); }
+$("#cmd-input").addEventListener("input", (e) => { cmdSelected = 0; renderCmdList(e.target.value); });
+$("#cmd-input").addEventListener("keydown", (e) => {
+  const items = $("#cmd-list")._items || [];
+  if (e.key === "ArrowDown") { e.preventDefault(); cmdSelected = Math.min(cmdSelected + 1, items.length - 1); renderCmdList(e.target.value); }
+  if (e.key === "ArrowUp") { e.preventDefault(); cmdSelected = Math.max(cmdSelected - 1, 0); renderCmdList(e.target.value); }
+  if (e.key === "Enter") { e.preventDefault(); const c = items[cmdSelected]; if (c) { closeCmd(); c.run(); } }
+  if (e.key === "Escape") { e.preventDefault(); closeCmd(); }
+});
+$("#cmd-palette").addEventListener("click", (e) => { if (e.target.id === "cmd-palette") closeCmd(); });
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") { e.preventDefault(); openCmd(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); }
+  if (e.key === "Escape") { closeCmd(); closeSettings(); }
+});
+
+/* ---------- Session search + model picker sync ---------- */
+$("#session-search").addEventListener("input", (e) => {
+  const q = e.target.value.toLowerCase();
+  $$("#session-list .session-item").forEach((el) => {
+    el.style.display = el.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+});
+$("#model-picker").addEventListener("change", (e) => {
+  const s = getSettings(); s.model = e.target.value; saveSettings(s);
+  refreshStatus();
+});
+// Apply saved settings on load (model picker + status).
+(function applySavedSettings() {
+  const s = getSettings();
+  if (s.model) {
+    const picker = $("#model-picker");
+    if ([...picker.options].some((o) => o.value === s.model)) picker.value = s.model;
+  }
+  refreshStatus();
+})();
 
 renderAll();

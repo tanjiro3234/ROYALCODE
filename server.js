@@ -6,6 +6,8 @@
  *
  * Env vars (set in Railway > Variables, never commit a real key):
  *   LLM_API_KEY        - API key (or OPENROUTER_API_KEY as a fallback alias)
+ *                        If no env key is set, the app also accepts the key the
+ *                        user saves in Settings (stored in their browser only).
  *   LLM_BASE_URL       - default https://openrouter.ai/api/v1
  *                        Groq:   https://api.groq.com/openai/v1
  *                        Gemini: https://generativelanguage.googleapis.com/v1beta/openai
@@ -69,15 +71,22 @@ app.get("/api/config", (_req, res) => {
 });
 
 app.post("/api/chat", async (req, res) => {
-  const { apiKey, baseUrl, model } = getConfig();
+  const body = req.body || {};
+  // API key: Railway env var wins; otherwise accept the key the user saved
+  // in Settings (stored only in their browser, sent with this request).
+  const env = getConfig();
+  const apiKey = env.apiKey || (typeof body.apiKey === "string" ? body.apiKey.trim() : "");
+  const baseUrl = (typeof body.baseUrl === "string" && body.baseUrl.trim()
+    ? body.baseUrl.trim() : env.baseUrl).replace(/\/$/, "");
+  const model = body.model || env.model;
   if (!apiKey) {
     return res.status(400).json({
       error:
-        "No LLM API key is configured. Set LLM_API_KEY in Railway > Variables (get a free key from OpenRouter, Groq, or Google AI Studio — see README.md), then redeploy.",
+        "No LLM API key is configured. Open ⚙️ Settings in the app and add a free key (OpenRouter, Groq, or Google AI Studio), or set LLM_API_KEY in Railway > Variables, then redeploy.",
     });
   }
 
-  const { messages = [], mode = "high-coding", files = [], model: requestedModel } = req.body || {};
+  const { messages = [], mode = "high-coding", files = [], model: requestedModel } = body;
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: "messages is required (array with at least one user message)." });
   }
