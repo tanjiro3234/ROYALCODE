@@ -59,7 +59,7 @@ npm start
 ## Deploy on Railway (free trial)
 
 1. Sign up at [railway.com](https://railway.com) and create a **New Project → Deploy from GitHub repo**.
-2. Pick this repo (`tanjiro3234/ROYAL_OPENCODE`). Railway auto-detects Node.js and runs `npm start`.
+2. Pick this repo (`tanjiro3234/ROYALCODE`). Railway auto-detects Node.js and runs `npm start`.
 3. Go to the service → **Variables** and set:
 
 | Variable | Value | Notes |
