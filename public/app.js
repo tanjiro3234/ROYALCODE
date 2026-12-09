@@ -28,8 +28,7 @@ function setAgent(next) {
   const pill = $("#agent-pill");
   pill.textContent = agent === "build" ? "⚡ Build" : "📋 Plan";
   pill.classList.toggle("plan", agent === "plan");
-  $("#status-agent").textContent = agent === "build" ? "⚡ Build" : "📋 Plan";
-  const heroAgent = document.querySelector(".hero-model-line b");
+  const heroAgent = document.querySelector(".hero-ask .build-blue");
   if (heroAgent) heroAgent.textContent = agent === "build" ? "Build" : "Plan";
   if (agent === "plan") { lastBuildMode = mode; setMode("explain"); }
   else { setMode(lastBuildMode); }
@@ -122,7 +121,13 @@ function renderSessions() {
   sessions.forEach((s) => {
     const d = document.createElement("div");
     d.className = "session-item" + (s.id === currentId ? " active" : "");
-    d.textContent = s.title;
+    const avatar = document.createElement("span");
+    avatar.className = "session-avatar";
+    avatar.textContent = (s.title.trim()[0] || "R").toUpperCase();
+    const title = document.createElement("span");
+    title.className = "session-title-text";
+    title.textContent = s.title;
+    d.append(avatar, title);
     d.onclick = () => {
       currentId = s.id; files = s.files || []; saveSessions(); renderAll();
     };
@@ -149,7 +154,7 @@ function renderChat() {
   const chat = $("#chat"); chat.innerHTML = "";
   const cur = currentSession();
   if (!cur || !cur.messages.length) {
-    chat.innerHTML = '<div class="hero"><h1 class="hero-logo"><span class="crown">♛</span> ROYALCODE</h1><div class="hero-ask" id="hero-ask">Ask anything... <b>"What is the tech stack of this project?"</b> <span class="cursor">&nbsp;</span></div><div class="hero-model-line"><b>Build</b> · <span id="hero-model">openrouter/free</span></div><div class="hero-hints"><span>tab agents</span><span>ctrl+p commands</span><span>@ mention a file</span></div></div>';
+    chat.innerHTML = '<div class="hero"><h1 class="hero-logo"><span class="logo-dim">ROYAL</span><span class="logo-bright">CODE</span></h1><div class="hero-ask" id="hero-ask">Ask anything... <b>"Fix a TODO in the codebase"</b> <span class="cursor">&nbsp;</span><div class="ask-build"><span class="build-blue">Build</span> · <span class="ask-model" id="hero-model">openrouter/free</span></div></div><div class="hero-hints"><span><b>shift+tab</b> agents</span><span><b>ctrl+p</b> commands</span></div></div>';
     bindHeroAsk();
     return;
   }
@@ -270,12 +275,10 @@ $$("#mode-chips .chip").forEach((chip) => {
       agent = "plan";
       $("#agent-pill").textContent = "📋 Plan";
       $("#agent-pill").classList.add("plan");
-      $("#status-agent").textContent = "📋 Plan";
     } else if (mode !== "explain" && agent !== "build") {
       agent = "build";
       $("#agent-pill").textContent = "⚡ Build";
       $("#agent-pill").classList.remove("plan");
-      $("#status-agent").textContent = "⚡ Build";
     }
   };
 });
@@ -367,7 +370,6 @@ function refreshStatus() {
     $("#status-text").textContent = hasKey
       ? `API ready · ${settings.model || d.model}`
       : "No API key — open ⚙️ Settings to add one";
-    $("#status-model").textContent = settings.model || d.model;
     const heroModel = $("#hero-model");
     if (heroModel) heroModel.textContent = settings.model || d.model;
   }).catch(() => {
@@ -376,22 +378,7 @@ function refreshStatus() {
 }
 refreshStatus();
 
-/* ---------- Opencode TUI details: rotating tips + hero Ask box ---------- */
-const TIPS = [
-  "Tip: Use plugins to send OS notifications when sessions complete.",
-  "Tip: Press ctrl+p for commands, tab to switch agent.",
-  "Tip: Type @ to mention a file, / for commands, ! to run a shell command.",
-  "Tip: Press ⚙️ Settings to add your free API key.",
-  "Tip: /compact summarises a long session to save context.",
-  "Tip: /undo reverts the agent's last file change.",
-];
-let tipIndex = 0;
-function rotateTip() {
-  const el = $("#composer-tip");
-  if (el) el.textContent = TIPS[tipIndex % TIPS.length];
-  tipIndex++;
-}
-setInterval(rotateTip, 8000);
+/* ---------- Opencode TUI details: hero Ask box focuses the real input ---------- */
 function bindHeroAsk() {
   const ask = $("#hero-ask");
   if (ask) ask.onclick = () => $("#prompt").focus();

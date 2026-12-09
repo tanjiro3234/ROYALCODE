@@ -83,13 +83,6 @@
 <div id="app">
   <!-- ============ LEFT SIDEBAR ============ -->
   <aside id="sidebar">
-    <div class="brand">
-      <span class="crown">♛</span>
-      <div>
-        <div class="brand-name">ROYALCODE</div>
-        <div class="brand-sub">Codex · opencode-style</div>
-      </div>
-    </div>
     <button id="new-session" class="btn primary">+ New Session</button>
     <input id="session-search" type="text" placeholder="Search sessions…" />
 
@@ -146,13 +139,13 @@
 
     <div id="chat">
       <div class="hero">
-        <h1 class="hero-logo"><span class="crown">♛</span> ROYALCODE</h1>
-        <div class="hero-ask" id="hero-ask">Ask anything... <b>"What is the tech stack of this project?"</b> <span class="cursor">&nbsp;</span></div>
-        <div class="hero-model-line"><b>Build</b> · <span id="hero-model">openrouter/free</span></div>
+        <h1 class="hero-logo"><span class="logo-dim">ROYAL</span><span class="logo-bright">CODE</span></h1>
+        <div class="hero-ask" id="hero-ask">Ask anything... <b>"Fix a TODO in the codebase"</b> <span class="cursor">&nbsp;</span>
+          <div class="ask-build"><span class="build-blue">Build</span> · <span class="ask-model" id="hero-model">openrouter/free</span></div>
+        </div>
         <div class="hero-hints">
-          <span><kbd>tab</kbd> agents</span>
-          <span><kbd>ctrl</kbd> + <kbd>p</kbd> commands</span>
-          <span><kbd>@</kbd> mention a file</span>
+          <span><b>shift+tab</b> agents</span>
+          <span><b>ctrl+p</b> commands</span>
         </div>
       </div>
     </div>
@@ -160,20 +153,17 @@
     <footer id="composer">
       <div id="attached" class="attached"></div>
       <div class="prompt-row">
-        <textarea id="prompt" rows="2" placeholder="Ask anything… &quot;What is the tech stack of this project?&quot;  (Shift+Enter for a new line)"></textarea>
+        <textarea id="prompt" rows="2" placeholder="Ask anything… &quot;Fix a TODO in the codebase&quot;  (Shift+Enter for a new line)"></textarea>
         <button id="send" class="btn primary big">Send ➤</button>
       </div>
-      <div class="hint" id="composer-tip">Tip: Use plugins to send OS notifications when sessions complete.</div>
+      <div class="hint">Attached files are sent as context with every message.</div>
     </footer>
 
     <div id="statusbar">
-      <span class="config-path">~/.config/royalcode</span>
-      <span id="status-agent">⚡ Build</span>
-      <span id="status-model">openrouter/free</span>
+      <span>~/royalcode:main</span>
       <span class="spacer"></span>
-      <span><kbd>tab</kbd> agents</span>
-      <span><kbd>ctrl</kbd>+<kbd>p</kbd> commands</span>
-      <span id="status-version">v1.0.0</span>
+      <span><b>shift+tab</b> agents</span>
+      <span><b>ctrl+p</b> commands</span>
     </div>
   </main>
 
