@@ -25,6 +25,60 @@ function esc(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+/* ---------- Login / Sign Up (demo auth, localStorage) ---------- */
+let authTab = "login";
+function getUsers() { try { return JSON.parse(localStorage.getItem("royal-users") || "{}"); } catch { return {}; } }
+function saveUsers(u) { localStorage.setItem("royal-users", JSON.stringify(u)); }
+function currentUser() { try { return JSON.parse(localStorage.getItem("royal-user") || "null"); } catch { return null; } }
+function showAuth(tab) {
+  authTab = tab || authTab;
+  const overlay = $("#auth-overlay");
+  overlay.classList.remove("hidden");
+  $$(".auth-tab").forEach((t) => t.classList.toggle("active", t.dataset.authTab === authTab));
+  $("#auth-name").classList.toggle("hidden", authTab !== "signup");
+  $("#auth-submit").textContent = authTab === "signup" ? "Sign Up" : "Login";
+  $("#auth-error").classList.add("hidden");
+}
+function hideAuth() { $("#auth-overlay").classList.add("hidden"); }
+function refreshAuthUI() {
+  const user = currentUser();
+  $("#login-btn").classList.toggle("hidden", !!user);
+  $("#signup-btn").classList.toggle("hidden", !!user);
+  $("#logout-btn").classList.toggle("hidden", !user);
+  const chip = $("#auth-user");
+  chip.classList.toggle("hidden", !user);
+  if (user) chip.textContent = "👤 " + (user.name || user.email);
+  if (user) hideAuth(); else showAuth(authTab);
+}
+$$(".auth-tab").forEach((t) => { t.onclick = () => showAuth(t.dataset.authTab); });
+$("#login-btn").onclick = () => showAuth("login");
+$("#signup-btn").onclick = () => showAuth("signup");
+$("#logout-btn").onclick = () => { localStorage.removeItem("royal-user"); refreshAuthUI(); };
+$("#auth-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = $("#auth-email").value.trim().toLowerCase();
+  const password = $("#auth-password").value;
+  const name = $("#auth-name").value.trim();
+  const err = $("#auth-error");
+  if (!email || password.length < 4) {
+    err.textContent = "Email dao, ar password kompokkhe 4 character hote hobe.";
+    err.classList.remove("hidden"); return;
+  }
+  const users = getUsers();
+  if (authTab === "signup") {
+    if (users[email]) { err.textContent = "Ei email diye account ache — Login koro."; err.classList.remove("hidden"); return; }
+    users[email] = { name: name || email.split("@")[0], email, password };
+    saveUsers(users);
+    localStorage.setItem("royal-user", JSON.stringify({ name: users[email].name, email }));
+  } else {
+    const u = users[email];
+    if (!u || u.password !== password) { err.textContent = "Email ba password vul. Age Sign Up koro."; err.classList.remove("hidden"); return; }
+    localStorage.setItem("royal-user", JSON.stringify({ name: u.name, email }));
+  }
+  refreshAuthUI();
+});
+refreshAuthUI();
+
 /* ---------- rendering ---------- */
 function renderSessions() {
   const list = $("#session-list"); list.innerHTML = "";

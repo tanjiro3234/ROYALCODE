@@ -7,6 +7,26 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+<!-- ============ LOGIN / SIGN UP (first in HTML) ============ -->
+<div id="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-brand"><span class="crown">♛</span> ROYAL_OPENCODE</div>
+    <p class="muted">Login or create an account to use your Codex.</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="login">Login</button>
+      <button class="auth-tab" data-auth-tab="signup">Sign Up</button>
+    </div>
+    <form id="auth-form">
+      <input id="auth-name" type="text" placeholder="Your name (Sign Up only)" class="hidden" />
+      <input id="auth-email" type="email" placeholder="Email" required />
+      <input id="auth-password" type="password" placeholder="Password" required />
+      <button type="submit" id="auth-submit" class="btn primary big auth-submit">Login</button>
+      <p id="auth-error" class="auth-error hidden"></p>
+      <p class="muted small">Demo auth: accounts are saved only in this browser (localStorage). For real users, connect a backend database later.</p>
+    </form>
+  </div>
+</div>
+
 <div id="app">
   <!-- ============ LEFT SIDEBAR ============ -->
   <aside id="sidebar">
@@ -52,6 +72,10 @@
       </select>
       <span id="session-title" class="session-title">New session</span>
       <div class="top-actions">
+        <span id="auth-user" class="auth-user hidden"></span>
+        <button id="login-btn" class="btn small">Login</button>
+        <button id="signup-btn" class="btn primary small">Sign Up</button>
+        <button id="logout-btn" class="btn ghost small hidden">Logout</button>
         <button id="rename-session" class="btn ghost small" title="Rename session">Rename</button>
         <button id="delete-session" class="btn ghost small danger" title="Delete session">Delete</button>
       </div>

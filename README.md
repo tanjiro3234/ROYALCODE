@@ -9,6 +9,19 @@ An opencode-style **Codex** web app: fix bugs in **all** your files, solve game 
 
 Single Node.js service, no heavy build step. Railway-ready.
 
+## Login / Sign Up
+
+The login screen is the **first thing in `public/index.html`** — an
+`#auth-overlay` at the top of `<body>`, with Login / Sign Up tabs, email +
+password, and Login / Sign Up / Logout buttons in the top bar.
+
+- Sign Up creates an account saved only in that browser (`localStorage`).
+- Login checks the email + password against the accounts saved in that browser.
+- The app stays behind the login screen until you log in. Logout returns to it.
+
+This is demo auth for now — no password is sent to the server or stored in
+GitHub. For real multi-user auth, add a backend user table + sessions later.
+
 ## Run locally
 
 ```bash
