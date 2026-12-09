@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ROYAL_OPENCODE — Codex</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <!-- ============ LEFT SIDEBAR ============ -->
+  <aside id="sidebar">
+    <div class="brand">
+      <span class="crown">♛</span>
+      <div>
+        <div class="brand-name">ROYAL_OPENCODE</div>
+        <div class="brand-sub">Codex · opencode-style</div>
+      </div>
+    </div>
+    <button id="new-session" class="btn primary">+ New Session</button>
+
+    <div class="side-label">Sessions</div>
+    <div id="session-list"></div>
+
+    <div class="side-label">Files in this session</div>
+    <label class="upload-btn" for="file-input">＋ Upload files</label>
+    <input id="file-input" type="file" multiple hidden />
+    <div id="file-list" class="file-list"><p class="muted">No files yet. Upload code files or paste code below.</p></div>
+    <button id="clear-files" class="btn ghost small">Clear files</button>
+
+    <div class="side-label">Paste code</div>
+    <input id="paste-name" type="text" placeholder="filename, e.g. app.py" />
+    <textarea id="paste-code" rows="6" placeholder="Paste code here…"></textarea>
+    <button id="add-pasted" class="btn small">Add pasted code</button>
+
+    <div class="side-foot">
+      <span id="status-dot" class="dot off"></span>
+      <span id="status-text">Checking API…</span>
+    </div>
+  </aside>
+
+  <!-- ============ CENTRE: CHAT ============ -->
+  <main id="main">
+    <header id="topbar">
+      <select id="model-picker" title="Model (set LLM_MODEL in Railway Variables)">
+        <option value="">openrouter/free (default)</option>
+        <option value="openai/gpt-oss-20b:free">openai/gpt-oss-20b:free</option>
+        <option value="google/gemma-3-27b-it:free">google/gemma-3-27b-it:free</option>
+        <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free</option>
+        <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (Groq)</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash (Gemini)</option>
+      </select>
+      <span id="session-title" class="session-title">New session</span>
+      <div class="top-actions">
+        <button id="rename-session" class="btn ghost small" title="Rename session">Rename</button>
+        <button id="delete-session" class="btn ghost small danger" title="Delete session">Delete</button>
+      </div>
+    </header>
+
+    <div id="mode-chips">
+      <button class="chip active" data-mode="fix-bug">🐞 Fix Bug</button>
+      <button class="chip" data-mode="build-game">🎮 Build Game</button>
+      <button class="chip" data-mode="high-coding">🚀 High Coding</button>
+      <button class="chip" data-mode="explain">💡 Explain Code</button>
+    </div>
+
+    <div id="chat">
+      <div class="welcome">
+        <h1>♛ ROYAL_OPENCODE</h1>
+        <p>Your opencode-style Codex. Fix bugs in <b>all files</b>, solve game problems, and build high-level code.</p>
+        <ul>
+          <li><b>Fix Bug</b> — upload your files, describe the bug, get every file fixed.</li>
+          <li><b>Build Game</b> — describe a game or a game problem, get runnable game code.</li>
+          <li><b>High Coding</b> — build features, refactor, optimise, architect.</li>
+        </ul>
+        <p class="muted">Set <code>LLM_API_KEY</code> in Railway Variables to enable the AI. Free keys: OpenRouter, Groq, Google AI Studio — see README.md.</p>
+      </div>
+    </div>
+
+    <footer id="composer">
+      <div id="attached" class="attached"></div>
+      <div class="prompt-row">
+        <textarea id="prompt" rows="2" placeholder="Describe the bug, the game, or what to build… (Shift+Enter for a new line)"></textarea>
+        <button id="send" class="btn primary big">Send ➤</button>
+      </div>
+      <div class="hint">Attached files are sent as context with every message. Keys are never stored in the browser.</div>
+    </footer>
+  </main>
+
+  <!-- ============ RIGHT: CODE PANEL ============ -->
+  <aside id="code-panel">
+    <div class="panel-head">
+      <span>Code</span>
+      <div>
+        <button id="toggle-diff" class="btn ghost small">Diff view</button>
+        <button id="copy-code" class="btn small">Copy</button>
+        <button id="download-code" class="btn small">Download</button>
+      </div>
+    </div>
+    <div class="panel-tabs">
+      <button class="tab active" data-tab="code">Output</button>
+      <button class="tab" data-tab="diff">Diff (original → fixed)</button>
+    </div>
+    <div id="code-view" class="code-view"><p class="muted">AI code output will appear here. Pick a code block in the chat or wait for a reply.</p></div>
+    <div id="diff-view" class="code-view hidden"><p class="muted">Diff view compares the original uploaded file with the fixed code. Upload a file and run Fix Bug first.</p></div>
+    <div class="panel-foot">
+      <input id="code-filename" type="text" value="output.txt" />
+    </div>
+  </aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
