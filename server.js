@@ -16,6 +16,7 @@
  */
 const express = require("express");
 const path = require("path");
+const { registerAgent } = require("./agent");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -138,6 +139,10 @@ app.post("/api/chat", async (req, res) => {
     clearTimeout(timeout);
   }
 });
+
+// Agent loop: POST /api/agent (SSE), /api/agent/permission, /api/agent/stop,
+// /api/agent/init, GET /api/agent/files. Sandboxed to AGENT_WORKSPACE.
+registerAgent(app, getConfig);
 
 // SPA fallback: any unknown route serves the app.
 app.get("*", (_req, res) => {

@@ -101,3 +101,54 @@ plan or upgrade to Hobby, then redeploy. Free-plan services sleep after
 
 - `GET /api/health` — `{ ok, model, baseUrl, hasApiKey }`
 - `POST /api/chat` — `{ messages: [{role, content}], mode: "fix-bug" | "build-game" | "high-coding" | "explain", files: [{name, content}], model? }`
+
+## Agent loop (full power)
+
+ROYALCODE is a real coding agent, not just chat. Ask it to create/edit files
+or run commands and it loops: LLM → tool calls → your permission → results →
+LLM, up to 25 steps, streamed live (SSE) into the terminal UI with tool
+blocks, diffs, a todo checklist, and a stop button (Esc).
+
+**Tools** (all inside the sandbox workspace):
+
+| Tool | Permission |
+|---|---|
+| `list_files`, `read_file`, `search` | auto-allowed |
+| `todo_write` | auto-allowed |
+| `write_file`, `edit_file`, `bash` | asks first: Allow once / Always allow this session / Deny |
+
+- **Build mode** (default, `⏵⏵ Build mode`): full tools with permission prompts.
+- **Plan mode** (`/plan`, `⏸ Plan mode`, or shift+tab): read-only — explores
+  and plans, cannot write files or run commands. `/build` switches back.
+- **Sandbox:** tools only touch `AGENT_WORKSPACE` (default `./agent-workspace`,
+  auto-created). Absolute paths, `..` traversal and symlink escapes are
+  blocked. Bash runs with cwd = sandbox, a minimal environment, a 60s
+  timeout, and capped output. File reads/writes are capped at 512KB.
+- **`/init`** creates `ROYAL.md` in the workspace; if present, its content is
+  added to the agent's system prompt on every run. `/files` lists the workspace.
+- **Model:** uses your ⚙ Settings key/base URL/model (or `LLM_API_KEY` etc.
+  from the environment). The model must support OpenAI-style tool calling —
+  free-model quality varies; pick a tool-capable model in Settings if calls fail.
+
+### Extra environment variables
+
+| Variable | Notes |
+|---|---|
+| `AGENT_WORKSPACE` | Sandbox directory (default `./agent-workspace`) |
+| `APP_PASSWORD` | Optional. If set, agent endpoints require an `x-app-password` header with this value |
+
+### ⚠️ Security — read before public hosting
+
+This is **personal-use software**. Anyone who can open the app can ask the
+agent to write files and run bash commands in the sandbox (with permission
+prompts, but they are the one clicking Allow). The sandbox limits file tools
+to the workspace, but bash is not OS-level isolation. **Do not host it
+publicly without protection** — set `APP_PASSWORD`, put it behind real
+login/auth, or keep it local/private. Never commit a real API key.
+
+### Test
+
+```bash
+node test/agent-test.js   # mock-LLM end-to-end: write/read/edit/bash,
+                          # permission deny, plan-mode block, traversal block
+```
