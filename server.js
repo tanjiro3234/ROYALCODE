@@ -71,7 +71,16 @@ app.get("/api/config", (_req, res) => {
   res.json({ baseUrl, model, hasApiKey: Boolean(apiKey) });
 });
 
-app.post("/api/chat", async (req, res) => {
+// Optional APP_PASSWORD gate (same x-app-password header as agent routes).
+const appPasswordGate = (req, res, next) => {
+  const pw = process.env.APP_PASSWORD;
+  if (pw && req.headers["x-app-password"] !== pw) {
+    return res.status(401).json({ error: "APP_PASSWORD required (x-app-password header)." });
+  }
+  next();
+};
+
+app.post("/api/chat", appPasswordGate, async (req, res) => {
   const body = req.body || {};
   // API key: Railway env var wins; otherwise accept the key the user saved
   // in Settings (stored only in their browser, sent with this request).

@@ -82,7 +82,7 @@ plan or upgrade to Hobby, then redeploy. Free-plan services sleep after
 |---|---|---|
 | **OpenRouter** (recommended) | `openrouter.ai` → Keys page (`openrouter.ai/keys`) | Free models end in `:free`, e.g. `openrouter/free`. Key starts `sk-or-v1-`. ~50 free requests/day without credits. |
 | **Groq** | `console.groq.com/keys` | Free plan, no card. Key starts `gsk_`. Set `LLM_BASE_URL=https://api.groq.com/openai/v1` and `LLM_MODEL=openai/gpt-oss-120b`. |
-| **Gemini** | Google AI Studio → Get API key | Free tier. Set `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai` and `LLM_MODEL=gemini-2.5-flash`. |
+| **Gemini** | Google AI Studio → Get API key | Free tier. Set `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai` and `LLM_MODEL=gemini-flash-latest`. |
 
 > ⚠️ Treat an API key like a password. Never paste it into code, a screenshot,
 > or a public repo. If it leaks, delete it in the provider console and make a new one.
@@ -135,7 +135,7 @@ blocks, diffs, a todo checklist, and a stop button (Esc).
 | Variable | Notes |
 |---|---|
 | `AGENT_WORKSPACE` | Sandbox directory (default `./agent-workspace`) |
-| `APP_PASSWORD` | Optional. If set, agent endpoints require an `x-app-password` header with this value |
+| `APP_PASSWORD` | Optional. If set, chat + agent endpoints require an `x-app-password` header (enter it in ⚙ Settings → App Password) with this value |
 
 ### ⚠️ Security — read before public hosting
 

@@ -8,9 +8,15 @@ let currentId=localStorage.getItem("royal-current")||null;
 const PROVIDER_PRESETS={
   openrouter:{baseUrl:"https://openrouter.ai/api/v1",model:"openrouter/free"},
   groq:{baseUrl:"https://api.groq.com/openai/v1",model:"openai/gpt-oss-120b"},
-  gemini:{baseUrl:"https://generativelanguage.googleapis.com/v1beta/openai",model:"gemini-2.5-flash"},
+  gemini:{baseUrl:"https://generativelanguage.googleapis.com/v1beta/openai",model:"gemini-flash-latest"},
   custom:{baseUrl:"",model:""}};
-const getSettings=()=>{try{return JSON.parse(localStorage.getItem("royal-settings")||"{}")}catch{return{}}};
+const getSettings=()=>{try{const s=JSON.parse(localStorage.getItem("royal-settings")||"{}");
+  if(s.provider==="gemini"&&s.model==="gemini-2.5-flash")s.model="gemini-flash-latest";
+  return s}catch{return{}}};
+const APP_PW_MSG="App password wrong/missing — ⚙ Settings-e App Password bosao";
+const appHeaders=(extra={})=>{const pw=(getSettings().appPassword||"").trim();
+  return {...extra,...(pw?{"x-app-password":pw}:{})};};
+function appPasswordError(){addMessage("error",APP_PW_MSG);openSettings();}
 const saveSettings=s=>localStorage.setItem("royal-settings",JSON.stringify(s));
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const MASCOT_SVG=`<svg class="mascot" width="80" height="80" viewBox="0 0 17 17" shape-rendering="crispEdges" role="img" aria-label="ROYALCODE terminal robot mascot"><rect x="8" y="0" width="1" height="1" fill="#6fd3e7"/><rect x="7" y="1" width="3" height="1" fill="#6fd3e7"/><rect x="8" y="2" width="1" height="1" fill="#d97757"/><rect x="2" y="3" width="13" height="1" fill="#3a2418"/><rect x="2" y="4" width="1" height="1" fill="#3a2418"/><rect x="3" y="4" width="11" height="1" fill="#140d09"/><rect x="14" y="4" width="1" height="1" fill="#3a2418"/><rect x="2" y="5" width="1" height="1" fill="#3a2418"/><rect x="3" y="5" width="2" height="1" fill="#140d09"/><rect x="5" y="5" width="2" height="1" fill="#6fd3e7"/><rect x="7" y="5" width="7" height="1" fill="#140d09"/><rect x="14" y="5" width="1" height="1" fill="#3a2418"/><rect x="2" y="6" width="1" height="1" fill="#3a2418"/><rect x="3" y="6" width="3" height="1" fill="#140d09"/><rect x="6" y="6" width="2" height="1" fill="#6fd3e7"/><rect x="8" y="6" width="6" height="1" fill="#140d09"/><rect x="14" y="6" width="1" height="1" fill="#3a2418"/><rect x="2" y="7" width="1" height="1" fill="#3a2418"/><rect x="3" y="7" width="2" height="1" fill="#140d09"/><rect x="5" y="7" width="2" height="1" fill="#6fd3e7"/><rect x="7" y="7" width="2" height="1" fill="#140d09"/><rect x="9" y="7" width="4" height="1" fill="#6fd3e7"/><rect x="13" y="7" width="1" height="1" fill="#140d09"/><rect x="14" y="7" width="1" height="1" fill="#3a2418"/><rect x="2" y="8" width="1" height="1" fill="#3a2418"/><rect x="3" y="8" width="11" height="1" fill="#140d09"/><rect x="14" y="8" width="1" height="1" fill="#3a2418"/><rect x="2" y="9" width="13" height="1" fill="#3a2418"/><rect x="5" y="10" width="7" height="1" fill="#d97757"/><rect x="1" y="11" width="3" height="1" fill="#9c4526"/><rect x="4" y="11" width="8" height="1" fill="#d97757"/><rect x="12" y="11" width="3" height="1" fill="#9c4526"/><rect x="1" y="12" width="1" height="1" fill="#9c4526"/><rect x="5" y="12" width="2" height="1" fill="#d97757"/><rect x="7" y="12" width="1" height="1" fill="#f0a878"/><rect x="8" y="12" width="1" height="1" fill="#f5c542"/><rect x="9" y="12" width="3" height="1" fill="#d97757"/><rect x="15" y="12" width="1" height="1" fill="#9c4526"/><rect x="1" y="13" width="1" height="1" fill="#9c4526"/><rect x="5" y="13" width="7" height="1" fill="#d97757"/><rect x="15" y="13" width="1" height="1" fill="#9c4526"/><rect x="5" y="14" width="7" height="1" fill="#d97757"/><rect x="5" y="15" width="2" height="1" fill="#d97757"/><rect x="10" y="15" width="2" height="1" fill="#d97757"/><rect x="4" y="16" width="3" height="1" fill="#9c4526"/><rect x="10" y="16" width="3" height="1" fill="#9c4526"/></svg>`;
@@ -120,15 +126,17 @@ function runSlash(text){
     case "/clear": if(cur){cur.messages=[];saveSessions();renderChat();} break;
     case "/compact": say("Conversation compacted. "+((cur&&cur.messages.length)||0)+" messages in this session."); break;
     case "/init":
-      fetch("/api/agent/init",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})
-        .then(r=>r.json()).then(d=>say(d.message||"ROYAL.md ready."))
+      fetch("/api/agent/init",{method:"POST",headers:appHeaders({"Content-Type":"application/json"}),body:"{}"})
+        .then(r=>{if(r.status===401){appPasswordError();return null;}return r.json();})
+        .then(d=>{if(d)say(d.message||"ROYAL.md ready.");})
         .catch(e=>say("Init failed: "+e.message));
       break;
     case "/plan": setAgent("plan"); say("⏸ Plan mode — read-only. File porbe, plan dibe, change korbe na. shift+tab diye Build."); break;
     case "/build": setAgent("build"); say("⏵⏵ Build mode — full power. Write/bash-er age permission chaibe."); break;
     case "/files":
-      fetch("/api/agent/files").then(r=>r.json())
-        .then(d=>say("Workspace files:\n"+(d.files.length?d.files.map(f=>"  "+f).join("\n"):"  (empty)")))
+      fetch("/api/agent/files",{headers:appHeaders()})
+        .then(r=>{if(r.status===401){appPasswordError();return null;}return r.json();})
+        .then(d=>{if(d)say("Workspace files:\n"+(d.files.length?d.files.map(f=>"  "+f).join("\n"):"  (empty)"));})
         .catch(e=>say("Files failed: "+e.message));
       break;
     case "/agents": say("Agents:\n  ⏵⏵ Build — code lekhe/fix kore"+(agent==="build"?" (current)":"")+"\n  ⏸ Plan — read-only, explain/plan"+(agent==="plan"?" (current)":"")+"\nshift+tab diye switch koro."); break;
@@ -193,15 +201,17 @@ function addPermission(ev){
       sessionStorage.setItem("royal-always-allow",JSON.stringify([...alwaysAllow]));}
     div.querySelector(".perm-hint").textContent=
       btn.dataset.decision==="deny"?"✗ Denied":"✓ Allowed";
-    try{await fetch("/api/agent/permission",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({runId:ev.runId,permissionId:ev.permissionId,decision:btn.dataset.decision})});}catch{}
+    try{const r=await fetch("/api/agent/permission",{method:"POST",headers:appHeaders({"Content-Type":"application/json"}),
+      body:JSON.stringify({runId:ev.runId,permissionId:ev.permissionId,decision:btn.dataset.decision})});
+      if(r.status===401)appPasswordError();}catch{}
   });
   $("#transcript").appendChild(div);scrollChat();
   if(ev.diff)addDiff(ev.diff);
 }
 async function stopAgent(){
-  if(currentRunId){try{await fetch("/api/agent/stop",{method:"POST",
-    headers:{"Content-Type":"application/json"},body:JSON.stringify({runId:currentRunId})});}catch{}}
+  if(currentRunId){try{const r=await fetch("/api/agent/stop",{method:"POST",
+    headers:appHeaders({"Content-Type":"application/json"}),body:JSON.stringify({runId:currentRunId})});
+    if(r.status===401)appPasswordError();}catch{}}
   if(agentAbort)agentAbort.abort();
 }
 async function send(){
@@ -222,10 +232,11 @@ async function send(){
   const toolBlocks={}, diffShown=new Set(); let finalText="", step=0;
   agentAbort=new AbortController();
   try{
-    const res=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},
+    const res=await fetch("/api/agent",{method:"POST",headers:appHeaders({"Content-Type":"application/json"}),
       signal:agentAbort.signal,
       body:JSON.stringify({messages:cur.messages,mode:agent,alwaysAllow:[...alwaysAllow],
         model:s.model||undefined,apiKey:s.apiKey||undefined,baseUrl:s.baseUrl||undefined})});
+    if(res.status===401){appPasswordError();return;}
     if(!res.ok||!res.body)throw new Error("HTTP "+res.status);
     const reader=res.body.getReader(), decoder=new TextDecoder();
     let buf="";
@@ -314,6 +325,7 @@ function openSettings(){
   $("#settings-key").value=s.apiKey||"";
   $("#settings-base-url").value=s.baseUrl||PROVIDER_PRESETS[prov].baseUrl;
   $("#settings-model").value=s.model||PROVIDER_PRESETS[prov].model;
+  $("#settings-app-password").value=s.appPassword||"";
   const stEl=$("#settings-status");
   stEl.textContent=s.apiKey?"API key saved ✓":"No API key yet — paste your key and Save.";
   stEl.className="settings-status "+(s.apiKey?"ok":"warn");
@@ -331,7 +343,8 @@ $("#settings-clear").onclick=()=>{const s=getSettings();delete s.apiKey;saveSett
   st.textContent="API key cleared.";st.className="settings-status warn";updateStatusLine();};
 $("#settings-form").addEventListener("submit",e=>{e.preventDefault();
   const s={provider:$("#settings-provider").value,apiKey:$("#settings-key").value.trim(),
-    baseUrl:$("#settings-base-url").value.trim(),model:$("#settings-model").value.trim()};
+    baseUrl:$("#settings-base-url").value.trim(),model:$("#settings-model").value.trim(),
+    appPassword:$("#settings-app-password").value.trim()};
   saveSettings(s);const st=$("#settings-status");
   st.textContent=s.apiKey?"✓ Saved! Your API key is saved only in this browser.":"✓ Saved (no API key yet).";
   st.className="settings-status ok";updateStatusLine();});
@@ -349,11 +362,14 @@ $("#settings-test").onclick=async()=>{
   }
   st.textContent="Testing connection…";st.className="settings-status";
   try{
-    const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+    const appPw=$("#settings-app-password").value.trim();
+    const res=await fetch("/api/chat",{method:"POST",
+      headers:{"Content-Type":"application/json",...(appPw?{"x-app-password":appPw}:{})},
       body:JSON.stringify({messages:[{role:"user",content:"Reply with exactly: ok"}],mode:"explain",
         model:model||undefined,apiKey:key,baseUrl:baseUrl||undefined})});
     const data=await res.json().catch(()=>({}));
     if(res.ok){st.textContent="✓ Connection works"+(data.model?" ("+data.model+")":"")+" — now click Save.";st.className="settings-status ok";}
+    else if(res.status===401){st.textContent="✗ "+APP_PW_MSG;st.className="settings-status warn";}
     else{st.textContent="✗ "+(data.error||("HTTP "+res.status));st.className="settings-status warn";}
   }catch(e){st.textContent="✗ Network error: "+e.message;st.className="settings-status warn";}
 };
