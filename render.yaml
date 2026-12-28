@@ -1,13 +1,9 @@
 services:
   - type: web
-    name: royalcode
-    runtime: node
+    name: royalcode-web
+    runtime: docker
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
-    healthCheckPath: /api/health
+    dockerfilePath: ./Dockerfile
     envVars:
-      - key: NODE_ENV
-        value: production
-      - key: APP_PASSWORD
-        sync: false
+      - key: OPENCODE_PASSWORD
+        value: ROYAL-JBCYzUCfJafzWByuhNlx
