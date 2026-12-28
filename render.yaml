@@ -3,7 +3,8 @@ services:
     name: royalcode-web
     runtime: docker
     plan: free
+    branch: royalcode-web
     dockerfilePath: ./Dockerfile
     envVars:
       - key: OPENCODE_PASSWORD
-        value: ROYAL-JBCYzUCfJafzWByuhNlx
+        sync: false
